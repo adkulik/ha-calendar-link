@@ -52,7 +52,7 @@
       },
       "link": {
         "title": "Feliratkozás",
-        "description": "**iPhone, iPad:** irányítsd a kamerát a QR-kódra, vagy ha ezt épp azon az eszközön olvasod, [koppints ide]({subscribe}). Utána add hozzá a feliratkozást. Ha emlékeztetőt is szeretnél, a feliratkozás beállításainál a *Riasztások eltávolítása* legyen kikapcsolva.\n\n**Google Naptár:** [itt adhatod hozzá]({google}), számítógépen, böngészőben. A Google maga dönti el, milyen gyakran frissít (akár egy nap is lehet), az emlékeztetőket pedig figyelmen kívül hagyja.\n\n**Outlook:** [itt adhatod hozzá]({outlook}), vagy [munkahelyi fiókkal]({office}).\n\n**Más app:** erre a címre iratkozz fel:\n\n`{address}`\n\nAkinél megvan a cím, az látja ezeket az eseményeket, ezért csak olyannak add meg, akiben megbízol. A Home Assistantnak elérhetőnek kell lennie az internet felől.",
+        "description": "**iPhone, iPad:** irányítsd a kamerát a QR-kódra, vagy ha ezt épp azon az eszközön olvasod, {open_link}koppints ide{close_link}. Utána add hozzá a feliratkozást. Ha emlékeztetőt is szeretnél, a feliratkozás beállításainál a *Riasztások eltávolítása* legyen kikapcsolva.\n\n**Google Naptár:** [itt adhatod hozzá]({google}), számítógépen, böngészőben. A Google maga dönti el, milyen gyakran frissít (akár egy nap is lehet), az emlékeztetőket pedig figyelmen kívül hagyja.\n\n**Outlook:** [itt adhatod hozzá]({outlook}), vagy [munkahelyi fiókkal]({office}).\n\n**Más app:** erre a címre iratkozz fel:\n\n`{address}`\n\nAkinél megvan a cím, az látja ezeket az eseményeket, ezért csak olyannak add meg, akiben megbízol. A Home Assistantnak elérhetőnek kell lennie az internet felől.",
         "data": {
           "qr": "QR-kód"
         }

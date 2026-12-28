@@ -209,7 +209,10 @@ class CalendarLinkOptionsFlow(OptionsFlow):
             ),
             description_placeholders={
                 "address": address,
-                "subscribe": subscribe,
+                # Without a target, the frontend takes an address of Home Assistant for one of its own pages, and the
+                # iPhone app stays in Home Assistant. The tags are put in here because texts may not hold any.
+                "open_link": f'<a href="{subscribe}" target="_blank" rel="noopener">',
+                "close_link": "</a>",
                 "google": f"https://calendar.google.com/calendar/r?cid={quote(webcal(address), safe='')}",
                 "outlook": f"https://outlook.live.com/calendar/0/addfromweb?url={quote(address, safe='')}&name={name}",
                 "office": f"https://outlook.office.com/calendar/0/addfromweb?url={quote(address, safe='')}&name={name}",

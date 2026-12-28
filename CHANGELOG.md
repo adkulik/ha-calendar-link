@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Fixed: in the Home Assistant app on iPhone, the link for adding the calendar on the same device went back to the dashboard. It now opens a page in the browser with a button for the Calendar app.
+
 ## 0.1.0
 
 First release.

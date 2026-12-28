@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 from datetime import UTC, datetime
+from html import escape
 
 from aiohttp import hdrs, web
 from homeassistant.config_entries import ConfigEntryState
@@ -33,6 +34,43 @@ _APPS = (
     ("icsx5", "ICSx5"),
     ("davx5", "DAVx5"),
 )
+
+
+_PAGE_TEXTS = {
+    "en": (
+        "en",
+        "Open in Calendar",
+        "If nothing happens, add this address as a subscribed calendar in your calendar app:",
+    ),
+    "hu": (
+        "hu",
+        "Megnyitás a Naptárban",
+        "Ha nem történik semmi, ezt a címet add hozzá feliratkozásként a naptárappodban:",
+    ),
+}
+_PAGE = """<!DOCTYPE html>
+<html lang="{language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+:root {{ color-scheme: light dark; }}
+body {{ font: 17px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 18vh auto 0; padding: 0 1.5rem; text-align: center; }}
+h1 {{ font-size: 1.5rem; overflow-wrap: anywhere; }}
+a {{ display: block; margin: 2rem 0; padding: .9rem; border-radius: 999px; background: #0b7fab; color: #fff;
+  font-weight: 600; text-decoration: none; }}
+code {{ font-size: .8rem; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }}
+</style>
+</head>
+<body>
+<h1>{title}</h1>
+<a href="{link}">{button}</a>
+<p>{hint}</p>
+<code>{address}</code>
+</body>
+</html>
+"""
 
 
 class CalendarLinkView(HomeAssistantView):
@@ -84,7 +122,7 @@ class CalendarLinkView(HomeAssistantView):
 
 
 class SubscribeView(HomeAssistantView):
-    """Opens the calendar app of the device. A page of Home Assistant cannot link to webcal addresses itself."""
+    """A page with a button that opens the calendar app. Home Assistant removes webcal links from its own texts."""
 
     url = SUBSCRIBE_PATH
     name = "api:calendar_link:subscribe"
@@ -95,10 +133,28 @@ class SubscribeView(HomeAssistantView):
         self.hass = hass
 
     async def get(self, request: web.Request, token: str) -> web.Response:
-        """Send the browser to the calendar app."""
-        if async_find(self.hass, token) is None or (address := async_address(self.hass, token)) is None:
+        """Return the page."""
+        if (entry := async_find(self.hass, token)) is None or (address := async_address(self.hass, token)) is None:
             return web.Response(status=404)
-        return web.Response(status=302, headers={hdrs.LOCATION: webcal(address), hdrs.CACHE_CONTROL: "no-store"})
+        hungarian = request.headers.get(hdrs.ACCEPT_LANGUAGE, "").lower().startswith("hu")
+        language, button, hint = _PAGE_TEXTS["hu" if hungarian else "en"]
+        page = _PAGE.format(
+            language=language,
+            title=escape(entry.title),
+            link=escape(webcal(address)),
+            button=button,
+            hint=hint,
+            address=escape(address),
+        )
+        return web.Response(
+            text=page,
+            content_type="text/html",
+            headers={
+                hdrs.CACHE_CONTROL: "no-store",
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+                "X-Robots-Tag": "noindex",
+            },
+        )
 
 
 @callback

@@ -60,9 +60,12 @@ async def test_setup_ends_with_a_working_address(hass, hass_client_no_auth):
     assert qr.config["data"] == f"webcal://ha.example.com/api/calendar_link/{token}.ics"
     client = await hass_client_no_auth()
     assert (await client.get(f"/api/calendar_link/{token}.ics")).status == 200
-    response = await client.get(texts["subscribe"].removeprefix("https://ha.example.com"), allow_redirects=False)
-    assert response.status == 302
-    assert response.headers["Location"] == qr.config["data"]
+    path = f"/api/calendar_link/{token}/subscribe"
+    # A new window: without it, the apps of Home Assistant never leave Home Assistant.
+    assert texts["open_link"] == f'<a href="https://ha.example.com{path}" target="_blank" rel="noopener">'
+    page = await (await client.get(path, headers={"Accept-Language": "hu-HU,hu;q=0.9"})).text()
+    assert f'<a href="{qr.config["data"]}">Megnyitás a Naptárban</a>' in page
+    assert "Open in Calendar" in await (await client.get(path)).text()
     assert (await client.get(f"/api/calendar_link/{TOKEN}/subscribe")).status == 404
     done = await hass.config_entries.options.async_configure(flow_id, {})
     assert done["type"] is FlowResultType.CREATE_ENTRY
@@ -126,6 +129,13 @@ async def test_new_link(hass, hass_client_no_auth):
     assert (await client.get(f"/api/calendar_link/{TOKEN}.ics")).status == 404
     address = result["description_placeholders"]["address"]
     assert (await client.get(address.removeprefix("https://ha.example.com"))).status == 200
+
+
+async def test_page_escapes_the_name(hass, hass_client_no_auth):
+    """The name of a link cannot add anything to the page."""
+    await add_link(hass, title="<script>alert(1)</script>")
+    page = await (await (await hass_client_no_auth()).get(f"/api/calendar_link/{TOKEN}/subscribe")).text()
+    assert "<script" not in page
 
 
 async def test_no_external_address(hass):
