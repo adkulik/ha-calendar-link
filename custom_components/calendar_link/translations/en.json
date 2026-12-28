@@ -60,14 +60,14 @@
       },
       "link": {
         "title": "Subscribe",
-        "description": "**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Google Calendar:** [add it here]({google}) in a browser on a computer. Google decides how often it refreshes, which can take a day, and it ignores the reminders.\n\n**Outlook:** [add it here]({outlook}), or [with a work account]({office}).\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\nAnyone who has the address can see these events, so share it only with people you trust. The app must be able to reach your Home Assistant from the internet.",
+        "description": "**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. This way starts without encryption, so for private calendars rather paste the address below by hand: *Calendar > Calendars > Add Calendar > Add Subscription Calendar*. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Google Calendar:** [add it here]({google}) in a browser on a computer. If that does not work, use *Other calendars > + > From URL* with the address below. Google decides how often it refreshes, which can take a day, and it ignores the reminders.\n\n**Outlook:** [add it here]({outlook}), or [with a work account]({office}).\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\nAnyone who has the address can see these events, so share it only with people you trust. The app must be able to reach your Home Assistant from the internet.",
         "data": {
           "qr": "QR code"
         }
       },
       "link_password": {
         "title": "Subscribe",
-        "description": "This link has a password. The app will ask for a user name and the password: the user name can be anything.\n\n**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\n**Google Calendar and Outlook on the web cannot send a password.** Make another link without one for them.",
+        "description": "This link has a password. The app will ask for a user name and the password: the user name can be anything.\n\n**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. This way starts without encryption, so for private calendars rather paste the address below by hand: *Calendar > Calendars > Add Calendar > Add Subscription Calendar*. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\n**Google Calendar and Outlook on the web cannot send a password.** Make another link without one for them.",
         "data": {
           "qr": "QR code"
         }

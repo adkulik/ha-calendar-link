@@ -45,12 +45,12 @@ _PAGE_TEXTS = {
     "en": (
         "en",
         "Open in Calendar",
-        "If nothing happens, add this address as a subscribed calendar in your calendar app:",
+        "The button starts without encryption. For private calendars, or if nothing happens, add this address by hand as a subscribed calendar in your calendar app:",
     ),
     "hu": (
         "hu",
         "Megnyitás a Naptárban",
-        "Ha nem történik semmi, ezt a címet add hozzá feliratkozásként a naptárappodban:",
+        "A gomb titkosítás nélkül indul. Személyes naptárnál, vagy ha nem történik semmi, ezt a címet add hozzá kézzel feliratkozásként a naptárappodban:",
     ),
 }
 _PAGE = """<!DOCTYPE html>

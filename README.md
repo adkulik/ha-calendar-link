@@ -43,6 +43,10 @@ To see the QR code again, change the settings or replace the link, select **Conf
 
 **Password:** set it at setup under *More settings*, or later with **Configure > Password**. Apps ask for a user name as well: it can be anything. Google Calendar and Outlook on the web cannot send a password, so make them a link of their own. After 20 wrong passwords in 15 minutes the link takes none until the 15 minutes are over.
 
+**Encryption:** the QR code, the button and the Google link use a `webcal://` address, because that is what makes apps offer a subscription. iPhone and Google first try it without encryption and rely on your server to send them on to `https://`. Someone on the same network could read the address then. For private calendars, copy the `https://` address from the screen and add it by hand (iPhone: *Calendar > Calendars > Add Calendar > Add Subscription Calendar*). Do the same if your server does not redirect `http://`.
+
+**Tested with** the iPhone calendar and Google Calendar. Outlook has not been tested yet; reports are welcome.
+
 **New apps:** the notification goes by the name an app gives itself. It cannot tell two iPhones apart, and a name can be faked, so it is a help and not a guarantee.
 
 **Security:** anyone who has the address can read the events in it, so treat it like a password. It has 256 random bits and cannot be guessed. Calendar Link does not write it to logs, states or diagnostics, but Home Assistant itself writes every address it serves to the log while debug logging is on, and a proxy in front of it may do so too. Do not share such logs.

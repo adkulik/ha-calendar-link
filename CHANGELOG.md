@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- The subscribe screen, the page and the README now say how to subscribe with encryption from the first moment. The QR code and the buttons start without it, as iPhone and Google treat `webcal://` addresses that way.
+- What to do if the Google Calendar link does not work.
+
 ## 0.2.0
 
 - New: a password for a link. Google Calendar and Outlook on the web cannot send one, so give them a link without.
