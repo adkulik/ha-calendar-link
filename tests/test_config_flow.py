@@ -1,0 +1,154 @@
+"""Setup, the screen with the address, and the settings."""
+
+import json
+from pathlib import Path
+
+import pytest
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.core_config import async_process_ha_core_config
+from homeassistant.data_entry_flow import FlowResultType
+
+from custom_components.calendar_link.const import DOMAIN
+
+from .common import TOKEN, FakeCalendar, add_calendars, add_link, day
+
+FORM = {
+    "name": " Kuka ",
+    "calendars": ["calendar.kuka"],
+    "reminder": "day_before",
+    "reminder_time": "19:00:00",
+    "more": {"details": False, "include": [" vegyes ", " "], "exclude": [], "days_back": 30, "days_ahead": 365},
+}
+OPTIONS = {
+    "calendars": ["calendar.kuka"],
+    "reminder": "day_before",
+    "reminder_time": "19:00:00",
+    "details": False,
+    "include": ["vegyes"],
+    "exclude": [],
+    "days_back": 30,
+    "days_ahead": 365,
+}
+
+
+@pytest.fixture(autouse=True)
+async def home(hass):
+    """A home with a calendar and an external address."""
+    await add_calendars(hass, FakeCalendar("Kuka", [day(2027, 1, 7, "Vegyes hulladék")]))
+    await async_process_ha_core_config(hass, {"external_url": "https://ha.example.com"})
+
+
+async def test_setup_ends_with_a_working_address(hass, hass_client_no_auth):
+    """The address on the last screen works right away."""
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert flow["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], FORM)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Kuka"
+    assert result["options"] == OPTIONS
+    token = result["data"]["token"]
+    assert len(token) == 43
+    kind, flow_id = result["next_flow"]
+    assert kind == "options_flow"
+    link = hass.config_entries.options.async_get(flow_id)
+    assert link["step_id"] == "link"
+    (shown,) = [f for f in hass.config_entries.options._progress.values() if f.flow_id == flow_id]
+    texts = shown.cur_step["description_placeholders"]
+    assert texts["address"] == f"https://ha.example.com/api/calendar_link/{token}.ics"
+    assert texts["google"].endswith(f"?cid=webcal%3A%2F%2Fha.example.com%2Fapi%2Fcalendar_link%2F{token}.ics")
+    qr = next(iter(shown.cur_step["data_schema"].schema.values()))
+    assert qr.config["data"] == f"webcal://ha.example.com/api/calendar_link/{token}.ics"
+    client = await hass_client_no_auth()
+    assert (await client.get(f"/api/calendar_link/{token}.ics")).status == 200
+    response = await client.get(texts["subscribe"].removeprefix("https://ha.example.com"), allow_redirects=False)
+    assert response.status == 302
+    assert response.headers["Location"] == qr.config["data"]
+    assert (await client.get(f"/api/calendar_link/{TOKEN}/subscribe")).status == 404
+    done = await hass.config_entries.options.async_configure(flow_id, {})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].options == OPTIONS
+
+
+async def test_frontend_that_starts_over(hass, freezer):
+    """The frontend opens the settings anew after setup: it gets the address too, but only that once."""
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], FORM)
+    options = hass.config_entries.options
+    again = await options.async_init(result["result"].entry_id)
+    assert again["step_id"] == "link"
+    assert [f["flow_id"] for f in options.async_progress()] == [again["flow_id"]]
+    options.async_abort(again["flow_id"])
+    later = await options.async_init(result["result"].entry_id)
+    assert later["type"] is FlowResultType.MENU
+
+
+async def test_mistakes(hass):
+    """An empty name or no calendar is explained, and what was typed stays."""
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {**FORM, "name": " ", "calendars": []})
+    assert result["errors"] == {"name": "no_name", "calendars": "no_calendar"}
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], FORM)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def menu(hass, entry, step):
+    """Open a step of the settings."""
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    assert flow["type"] is FlowResultType.MENU
+    return await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": step})
+
+
+async def test_settings(hass):
+    """Name and options change, the address does not."""
+    entry = await add_link(hass, **{k: v for k, v in OPTIONS.items() if k != "calendars"}, reminder_minutes=15)
+    result = await menu(hass, entry, "settings")
+    # The frontend leaves emptied fields out: here the minutes and the words.
+    more = {"details": False, "days_back": 30, "days_ahead": 365}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**FORM, "name": "Szemét", "reminder": "none", "more": more}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.title == "Szemét"
+    assert entry.options == {**OPTIONS, "reminder": "none", "include": []}
+    assert entry.data == {"token": TOKEN}
+
+
+async def test_new_link(hass, hass_client_no_auth):
+    """The old address stops, the new one works."""
+    entry = await add_link(hass)
+    client = await hass_client_no_auth()
+    result = await menu(hass, entry, "new_link")
+    assert entry.data["token"] == TOKEN
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+    assert result["step_id"] == "link"
+    assert (await client.get(f"/api/calendar_link/{TOKEN}.ics")).status == 404
+    address = result["description_placeholders"]["address"]
+    assert (await client.get(address.removeprefix("https://ha.example.com"))).status == 200
+
+
+async def test_no_external_address(hass):
+    """Without an external address, the screen says what to do and can be tried again."""
+    hass.config.external_url = None
+    hass.config.internal_url = "http://192.168.1.5:8123"
+    entry = await add_link(hass)
+    result = await menu(hass, entry, "link")
+    assert result["step_id"] == "no_address"
+    await async_process_ha_core_config(hass, {"external_url": "https://ha.example.com"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "link"
+
+
+def test_translations_match():
+    """Both languages have the same texts and placeholders."""
+    folder = Path(__file__).parent.parent / "custom_components/calendar_link"
+
+    def keys(node, path=""):
+        if isinstance(node, dict):
+            return {key for name, child in node.items() for key in keys(child, f"{path}/{name}")}
+        return {path + "|" + ",".join(sorted(p.split("}")[0] for p in node.split("{")[1:]))}
+
+    english = json.loads((folder / "strings.json").read_text())
+    assert english == json.loads((folder / "translations/en.json").read_text())
+    assert keys(english) == keys(json.loads((folder / "translations/hu.json").read_text()))

@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component==0.13.375
+# habluetooth: the test helpers patch it, and 2026.10 expects this version.
+habluetooth==7.1.2
+icalendar==7.3.3

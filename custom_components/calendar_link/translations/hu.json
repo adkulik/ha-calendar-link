@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Új naptárlink",
+        "description": "Válaszd ki, mely naptárak látsszanak ezen a linken. A következő képernyőn QR-kódot kapsz az iPhone-hoz, és gombokat a Google Naptárhoz és az Outlookhoz.",
+        "data": {
+          "name": "Név",
+          "calendars": "Naptárak",
+          "reminder": "Emlékeztető az egész napos eseményekhez",
+          "reminder_time": "Emlékeztető ideje"
+        },
+        "data_description": {
+          "name": "Ez a név látszik a naptárappokban."
+        },
+        "sections": {
+          "more": {
+            "name": "További beállítások",
+            "data": {
+              "reminder_minutes": "Emlékeztető az időponthoz kötött eseményekhez",
+              "details": "Leírás és helyszín megjelenítése",
+              "include": "Keresett szó",
+              "exclude": "Kihagyandó szó",
+              "days_back": "Múltbeli napok",
+              "days_ahead": "Napok előre"
+            },
+            "data_description": {
+              "reminder_minutes": "Ennyi perccel a kezdés előtt. Üresen: nincs emlékeztető.",
+              "days_back": "Van olyan naptár, például a hulladékszállításé, amely nem ad vissza múltbeli eseményeket.",
+              "details": "Alapból kikapcsolva, mert személyes adat is lehet bennük.",
+              "include": "Csak azok az események látszanak, amelyek nevében valamelyik szó szerepel. Üresen: minden esemény.",
+              "exclude": "Nem látszanak azok az események, amelyek nevében valamelyik szó szerepel."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_name": "Adj meg egy nevet.",
+      "no_calendar": "Válassz ki legalább egy naptárat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Naptárlink",
+        "menu_options": {
+          "link": "Link és QR-kód megjelenítése",
+          "settings": "Beállítások módosítása",
+          "new_link": "Link cseréje"
+        }
+      },
+      "link": {
+        "title": "Feliratkozás",
+        "description": "**iPhone, iPad:** irányítsd a kamerát a QR-kódra, vagy ha ezt épp azon az eszközön olvasod, [koppints ide]({subscribe}). Utána add hozzá a feliratkozást. Ha emlékeztetőt is szeretnél, a feliratkozás beállításainál a *Riasztások eltávolítása* legyen kikapcsolva.\n\n**Google Naptár:** [itt adhatod hozzá]({google}), számítógépen, böngészőben. A Google maga dönti el, milyen gyakran frissít (akár egy nap is lehet), az emlékeztetőket pedig figyelmen kívül hagyja.\n\n**Outlook:** [itt adhatod hozzá]({outlook}), vagy [munkahelyi fiókkal]({office}).\n\n**Más app:** erre a címre iratkozz fel:\n\n`{address}`\n\nAkinél megvan a cím, az látja ezeket az eseményeket, ezért csak olyannak add meg, akiben megbízol. A Home Assistantnak elérhetőnek kell lennie az internet felől.",
+        "data": {
+          "qr": "QR-kód"
+        }
+      },
+      "no_address": {
+        "title": "A Home Assistantnak nincs külső címe",
+        "description": "A naptárappok az interneten keresztül kérik le az eseményeket, a Home Assistant viszont nem tudja, milyen címen érhető el kívülről. Add meg itt: **Beállítások > Rendszer > Hálózat**, majd kattints itt a **Mehet** gombra."
+      },
+      "settings": {
+        "title": "A link beállításai",
+        "description": "A cím nem változik. Az appok a következő frissítéskor mutatják a módosításokat.",
+        "data": {
+          "name": "Név",
+          "calendars": "Naptárak",
+          "reminder": "Emlékeztető az egész napos eseményekhez",
+          "reminder_time": "Emlékeztető ideje"
+        },
+        "data_description": {
+          "name": "Ez a név látszik a naptárappokban."
+        },
+        "sections": {
+          "more": {
+            "name": "További beállítások",
+            "data": {
+              "reminder_minutes": "Emlékeztető az időponthoz kötött eseményekhez",
+              "details": "Leírás és helyszín megjelenítése",
+              "include": "Keresett szó",
+              "exclude": "Kihagyandó szó",
+              "days_back": "Múltbeli napok",
+              "days_ahead": "Napok előre"
+            },
+            "data_description": {
+              "reminder_minutes": "Ennyi perccel a kezdés előtt. Üresen: nincs emlékeztető.",
+              "days_back": "Van olyan naptár, például a hulladékszállításé, amely nem ad vissza múltbeli eseményeket.",
+              "details": "Alapból kikapcsolva, mert személyes adat is lehet bennük.",
+              "include": "Csak azok az események látszanak, amelyek nevében valamelyik szó szerepel. Üresen: minden esemény.",
+              "exclude": "Nem látszanak azok az események, amelyek nevében valamelyik szó szerepel."
+            }
+          }
+        }
+      },
+      "new_link": {
+        "title": "Link cseréje",
+        "description": "A mostani link azonnal megszűnik, és aki használja, annak az újjal kell feliratkoznia."
+      }
+    },
+    "error": {
+      "no_name": "Adj meg egy nevet.",
+      "no_calendar": "Válassz ki legalább egy naptárat."
+    }
+  },
+  "selector": {
+    "reminder": {
+      "options": {
+        "day_before": "Előző nap",
+        "same_day": "Aznap",
+        "none": "Nincs emlékeztető"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_fetched": {
+        "name": "Utolsó lekérés",
+        "state_attributes": {
+          "app": {
+            "name": "App"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "calendar_unavailable": {
+      "title": "Nem friss a(z) „{link}” naptárlink",
+      "description": "Ezek a naptárak nem olvashatók: {calendars}\n\nAmíg nem működnek újra, az appok megtartják a már letöltött eseményeket. Ha törölted vagy átnevezted valamelyik naptárat, válaszd ki újra a link naptárait: **Beállítások > Eszközök és szolgáltatások > Calendar Link > Konfigurálás > Beállítások módosítása**."
+    }
+  }
+}

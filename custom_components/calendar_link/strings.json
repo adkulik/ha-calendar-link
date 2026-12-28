@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New calendar link",
+        "description": "Choose the calendars that this link shows. The next screen gives you a QR code for iPhone and buttons for Google Calendar and Outlook.",
+        "data": {
+          "name": "Name",
+          "calendars": "Calendars",
+          "reminder": "Reminder for all-day events",
+          "reminder_time": "Time of the reminder"
+        },
+        "data_description": {
+          "name": "Calendar apps show this name."
+        },
+        "sections": {
+          "more": {
+            "name": "More settings",
+            "data": {
+              "reminder_minutes": "Reminder for events with a time",
+              "details": "Show description and location",
+              "include": "Word to look for",
+              "exclude": "Word to leave out",
+              "days_back": "Past days",
+              "days_ahead": "Days ahead"
+            },
+            "data_description": {
+              "reminder_minutes": "Minutes before the event starts. Empty: no reminder.",
+              "days_back": "Some calendars, such as waste collection, do not provide past events.",
+              "details": "Off by default, because they can hold private details.",
+              "include": "Only events with one of these words in their name are shown. Empty: all events.",
+              "exclude": "Events with one of these words in their name are not shown."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "no_name": "Enter a name.",
+      "no_calendar": "Choose at least one calendar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calendar link",
+        "menu_options": {
+          "link": "Show the link and the QR code",
+          "settings": "Change the settings",
+          "new_link": "Replace the link"
+        }
+      },
+      "link": {
+        "title": "Subscribe",
+        "description": "**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, [tap here]({subscribe}). Then add the subscription. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Google Calendar:** [add it here]({google}) in a browser on a computer. Google decides how often it refreshes, which can take a day, and it ignores the reminders.\n\n**Outlook:** [add it here]({outlook}), or [with a work account]({office}).\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\nAnyone who has the address can see these events, so share it only with people you trust. The app must be able to reach your Home Assistant from the internet.",
+        "data": {
+          "qr": "QR code"
+        }
+      },
+      "no_address": {
+        "title": "Home Assistant has no external address",
+        "description": "Calendar apps fetch the events over the internet, but Home Assistant does not know the address it can be reached at from outside. Set it under **Settings > System > Network**, then select **Submit** here."
+      },
+      "settings": {
+        "title": "Settings of the link",
+        "description": "The address stays the same. Apps show the changes at their next refresh.",
+        "data": {
+          "name": "Name",
+          "calendars": "Calendars",
+          "reminder": "Reminder for all-day events",
+          "reminder_time": "Time of the reminder"
+        },
+        "data_description": {
+          "name": "Calendar apps show this name."
+        },
+        "sections": {
+          "more": {
+            "name": "More settings",
+            "data": {
+              "reminder_minutes": "Reminder for events with a time",
+              "details": "Show description and location",
+              "include": "Word to look for",
+              "exclude": "Word to leave out",
+              "days_back": "Past days",
+              "days_ahead": "Days ahead"
+            },
+            "data_description": {
+              "reminder_minutes": "Minutes before the event starts. Empty: no reminder.",
+              "days_back": "Some calendars, such as waste collection, do not provide past events.",
+              "details": "Off by default, because they can hold private details.",
+              "include": "Only events with one of these words in their name are shown. Empty: all events.",
+              "exclude": "Events with one of these words in their name are not shown."
+            }
+          }
+        }
+      },
+      "new_link": {
+        "title": "Replace the link",
+        "description": "The present link stops working at once, and everyone who uses it has to subscribe again with the new one."
+      }
+    },
+    "error": {
+      "no_name": "Enter a name.",
+      "no_calendar": "Choose at least one calendar."
+    }
+  },
+  "selector": {
+    "reminder": {
+      "options": {
+        "day_before": "The day before",
+        "same_day": "On the day",
+        "none": "No reminder"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_fetched": {
+        "name": "Last fetched",
+        "state_attributes": {
+          "app": {
+            "name": "App"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "calendar_unavailable": {
+      "title": "The calendar link \"{link}\" is not up to date",
+      "description": "These calendars cannot be read: {calendars}\n\nUntil they work again, apps are told to keep the events they already have. If you have deleted or renamed a calendar, choose the calendars of the link again: **Settings > Devices & services > Calendar Link > Configure > Change the settings**."
+    }
+  }
+}

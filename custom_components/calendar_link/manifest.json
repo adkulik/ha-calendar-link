@@ -1,0 +1,15 @@
+{
+  "domain": "calendar_link",
+  "name": "Calendar Link",
+  "after_dependencies": ["cloud"],
+  "categories": ["productivity_information.calendars_todos"],
+  "codeowners": ["@adkulik"],
+  "config_flow": true,
+  "dependencies": ["calendar", "http"],
+  "documentation": "https://github.com/adkulik/ha-calendar-link",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/adkulik/ha-calendar-link/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
