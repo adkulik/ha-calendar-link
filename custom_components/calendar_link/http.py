@@ -2,6 +2,8 @@
 
 import hashlib
 import hmac
+import re
+from collections import defaultdict
 from datetime import UTC, datetime
 from html import escape
 
@@ -12,13 +14,15 @@ from homeassistant.helpers.http import HomeAssistantView
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_TOKEN, DOMAIN
+from .const import CONF_PASSWORD_HASH, CONF_TOKEN, DOMAIN
 from .feed import CalendarLinkConfigEntry, FeedUnavailable
+from .password import Throttle, check_password, read_basic
 
 PATH = "/api/calendar_link/{token}.ics"
 SUBSCRIBE_PATH = "/api/calendar_link/{token}/subscribe"
 
 _FIXED_STAMP = datetime(2000, 1, 1, tzinfo=UTC)
+_NOT_A_NAME = re.compile(r"[^A-Za-z0-9 ._-]")
 _RETRY_AFTER = "900"
 
 # Parts of the User-Agent header, in the order they are looked for.
@@ -33,6 +37,7 @@ _APPS = (
     ("thunderbird", "Thunderbird"),
     ("icsx5", "ICSx5"),
     ("davx5", "DAVx5"),
+    ("mozilla", "Web browser"),
 )
 
 
@@ -84,6 +89,7 @@ class CalendarLinkView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         """Set up the view."""
         self.hass = hass
+        self._throttles: dict[str, Throttle] = defaultdict(Throttle)
 
     async def get(self, request: web.Request, token: str) -> web.Response:
         """Return the calendar."""
@@ -96,6 +102,8 @@ class CalendarLinkView(HomeAssistantView):
     async def _async_answer(self, request: web.Request, token: str) -> web.Response:
         if (entry := async_find(self.hass, token)) is None:
             return web.Response(status=404)
+        if (refusal := await self._async_refuse(request, entry)) is not None:
+            return refusal
         if entry.state is not ConfigEntryState.LOADED:
             return _unavailable()
         feed = entry.runtime_data
@@ -119,6 +127,20 @@ class CalendarLinkView(HomeAssistantView):
                 hdrs.CONTENT_DISPOSITION: 'inline; filename="calendar.ics"',
             },
         )
+
+    async def _async_refuse(self, request: web.Request, entry: CalendarLinkConfigEntry) -> web.Response | None:
+        """Ask for the password of the link, if it has one."""
+        if (kept := entry.data.get(CONF_PASSWORD_HASH)) is None:
+            return None
+        password = read_basic(request.headers.get(hdrs.AUTHORIZATION))
+        if password is not None:
+            throttle, now = self._throttles[entry.entry_id], self.hass.loop.time()
+            if throttle.blocked(now):
+                return web.Response(status=429, headers={hdrs.RETRY_AFTER: _RETRY_AFTER})
+            if await self.hass.async_add_executor_job(check_password, password, kept):
+                return None
+            throttle.add_wrong(now)
+        return web.Response(status=401, headers={hdrs.WWW_AUTHENTICATE: 'Basic realm="Calendar Link", charset="UTF-8"'})
 
 
 class SubscribeView(HomeAssistantView):
@@ -189,5 +211,9 @@ def _unavailable() -> web.Response:
 
 def _app(user_agent: str) -> str:
     """Name the app that asked."""
-    user_agent = user_agent.lower()
-    return next((app for part, app in _APPS if part in user_agent), "Other")
+    lower = user_agent.lower()
+    if found := next((app for part, app in _APPS if part in lower), None):
+        return found
+    # Whatever the app calls itself, without anything that could be more than a name.
+    name = _NOT_A_NAME.sub("", user_agent.partition("/")[0]).strip()[:30]
+    return f"Other ({name})" if name else "Other"

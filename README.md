@@ -15,6 +15,8 @@ Subscribe to your Home Assistant calendars on your iPhone, in Google Calendar, i
 - **Filters.** Show only events with certain words in their name, or leave some out.
 - **Your data stays yours.** The link is read-only. Descriptions and locations are left out unless you turn them on. You can replace or delete a link at any time, and the old one stops at once.
 - **No empty calendar after a hiccup.** While a calendar cannot be read, apps are told to keep what they have. If it lasts, Home Assistant shows a repair notice.
+- **Password, if you want one.** Then the address alone is not enough. Works on iPhone and in other apps that can send a password, not in Google Calendar and Outlook on the web.
+- **Know who uses it.** Home Assistant tells you when an app fetches a link for the first time, on your phone too if you like.
 - **Last fetched.** A sensor shows when an app last asked for the events, and which one.
 
 ## Installation
@@ -38,6 +40,10 @@ To see the QR code again, change the settings or replace the link, select **Conf
 **Past events:** some calendars, such as Waste Collection Schedule, only give events from today on. Past ones then disappear from the subscription.
 
 **Behind an extra sign-in** (Cloudflare Access, Authelia and the like): calendar apps cannot sign in there. Let the path `/api/calendar_link/` through, and nothing else.
+
+**Password:** set it at setup under *More settings*, or later with **Configure > Password**. Apps ask for a user name as well: it can be anything. Google Calendar and Outlook on the web cannot send a password, so make them a link of their own. After 20 wrong passwords in 15 minutes the link takes none until the 15 minutes are over.
+
+**New apps:** the notification goes by the name an app gives itself. It cannot tell two iPhones apart, and a name can be faked, so it is a help and not a guarantee.
 
 **Security:** anyone who has the address can read the events in it, so treat it like a password. It has 256 random bits and cannot be guessed. Calendar Link does not write it to logs, states or diagnostics, but Home Assistant itself writes every address it serves to the log while debug logging is on, and a proxy in front of it may do so too. Do not share such logs.
 

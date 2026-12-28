@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from aiohttp import BasicAuth
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core_config import async_process_ha_core_config
 from homeassistant.data_entry_flow import FlowResultType
@@ -28,6 +29,8 @@ OPTIONS = {
     "exclude": [],
     "days_back": 30,
     "days_ahead": 365,
+    "notify_new_app": True,
+    "notify_targets": [],
 }
 
 
@@ -162,3 +165,53 @@ def test_translations_match():
     english = json.loads((folder / "strings.json").read_text())
     assert english == json.loads((folder / "translations/en.json").read_text())
     assert keys(english) == keys(json.loads((folder / "translations/hu.json").read_text()))
+
+
+async def test_password(hass, hass_client_no_auth):
+    """A password can be set at setup, changed and removed. Only a hash is kept."""
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    form = {**FORM, "more": {**FORM["more"], "password": "rövid"}}
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], form)
+    assert result["errors"] == {"base": "short_password"}
+    form["more"]["password"] = "árvíztűrő"
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], form)
+    entry = result["result"]
+    assert "árvíztűrő" not in str([entry.data, entry.options])
+    assert "password" not in entry.options
+    link = hass.config_entries.options.async_get(result["next_flow"][1])
+    assert link["step_id"] == "link_password"
+    done = await hass.config_entries.options.async_configure(link["flow_id"], {})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+
+    client = await hass_client_no_auth()
+    url = f"/api/calendar_link/{entry.data['token']}.ics"
+
+    async def status(password):
+        return (await client.get(url, auth=BasicAuth("bárki", password, "utf-8"))).status
+
+    assert (await client.get(url)).status == 401
+    assert await status("árvíztűrő") == 200
+    entry.runtime_data.show_link_until = 0
+    result = await menu(hass, entry, "password")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"password": "1234567"})
+    assert result["errors"] == {"password": "short_password"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"password": "új jelszó"})
+    assert result["step_id"] == "link_password"
+    await hass.async_block_till_done()
+    assert await status("árvíztűrő") == 401
+    assert await status("új jelszó") == 200
+
+    # A new address keeps the password.
+    result = await menu(hass, entry, "new_link")
+    await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+    url = f"/api/calendar_link/{entry.data['token']}.ics"
+    assert (await client.get(url)).status == 401
+
+    result = await menu(hass, entry, "password")
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["errors"] == {"password": "short_password"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"remove": True})
+    assert result["step_id"] == "link"
+    await hass.async_block_till_done()
+    assert (await client.get(url)).status == 200

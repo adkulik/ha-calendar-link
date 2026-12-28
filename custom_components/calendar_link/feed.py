@@ -30,6 +30,7 @@ from .const import (
     REMINDER_NONE,
 )
 from .ics import Event, Reminders, render
+from .visitors import DATA_VISITORS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +69,7 @@ class Feed:
         """Note that an app has fetched the link."""
         self.last_fetched = dt_util.utcnow()
         self.last_app = app
+        self.hass.data[DATA_VISITORS].async_seen(self.entry, app)
         for listener in list(self._listeners):
             listener()
 

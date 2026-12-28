@@ -25,6 +25,9 @@ from .const import (
     CONF_DETAILS,
     CONF_EXCLUDE,
     CONF_INCLUDE,
+    CONF_NOTIFY_NEW_APP,
+    CONF_NOTIFY_TARGETS,
+    CONF_PASSWORD_HASH,
     CONF_REMINDER,
     CONF_REMINDER_MINUTES,
     CONF_REMINDER_TIME,
@@ -39,7 +42,11 @@ from .const import (
 )
 from .feed import CalendarLinkConfigEntry
 from .http import SUBSCRIBE_PATH, async_address, webcal
+from .password import MIN_LENGTH, hash_password
+from .visitors import DATA_VISITORS
 
+CONF_PASSWORD = "password"
+CONF_REMOVE = "remove"
 SECTION_MORE = "more"
 SHOW_LINK = "show_link"
 SHOW_LINK_SECONDS = 30
@@ -56,7 +63,12 @@ def _days(maximum: int) -> selector.NumberSelector:
     )
 
 
-def _schema(values: dict[str, Any]) -> vol.Schema:
+PASSWORD = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD, autocomplete="new-password")
+)
+
+
+def _schema(values: dict[str, Any], *, new: bool = False) -> vol.Schema:
     """Return the form, filled in with the values."""
     # Suggested values, not defaults: the frontend leaves emptied fields out, and a default would bring them back.
     words = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
@@ -80,6 +92,7 @@ def _schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(SECTION_MORE): section(
                 vol.Schema(
                     {
+                        **({vol.Optional(CONF_PASSWORD): PASSWORD} if new else {}),
                         vol.Optional(
                             CONF_REMINDER_MINUTES,
                             description=None if minutes is None else {"suggested_value": minutes},
@@ -99,6 +112,12 @@ def _schema(values: dict[str, Any]) -> vol.Schema:
                         vol.Optional(
                             CONF_EXCLUDE, description={"suggested_value": values.get(CONF_EXCLUDE, [])}
                         ): words,
+                        vol.Required(
+                            CONF_NOTIFY_NEW_APP, default=values.get(CONF_NOTIFY_NEW_APP, True)
+                        ): selector.BooleanSelector(),
+                        vol.Optional(
+                            CONF_NOTIFY_TARGETS, description={"suggested_value": values.get(CONF_NOTIFY_TARGETS, [])}
+                        ): selector.EntitySelector(selector.EntitySelectorConfig(domain="notify", multiple=True)),
                         vol.Required(CONF_DAYS_BACK, default=values.get(CONF_DAYS_BACK, DEFAULT_DAYS_BACK)): _days(365),
                         vol.Required(CONF_DAYS_AHEAD, default=values.get(CONF_DAYS_AHEAD, DEFAULT_DAYS_AHEAD)): _days(
                             730
@@ -121,6 +140,7 @@ def _read(user_input: dict[str, Any]) -> tuple[str, dict[str, Any], dict[str, st
             values[key] = int(values[key])
     for key in (CONF_INCLUDE, CONF_EXCLUDE):
         values[key] = [text for word in values.get(key, []) if (text := word.strip())]
+    values.setdefault(CONF_NOTIFY_TARGETS, [])
     errors = {}
     if not name:
         errors[CONF_NAME] = "no_name"
@@ -151,10 +171,16 @@ class CalendarLinkConfigFlow(ConfigFlow, domain=DOMAIN):
         values = DEFAULTS
         if user_input is not None:
             name, options, errors = _read(user_input)
+            password = options.pop(CONF_PASSWORD, None)
+            if password and len(password) < MIN_LENGTH:
+                errors["base"] = "short_password"
             if not errors:
-                return self.async_create_entry(title=name, data={CONF_TOKEN: _new_token()}, options=options)
+                data = {CONF_TOKEN: _new_token()}
+                if password:
+                    data[CONF_PASSWORD_HASH] = await self.hass.async_add_executor_job(hash_password, password)
+                return self.async_create_entry(title=name, data=data, options=options)
             values = {CONF_NAME: name, **options}
-        return self.async_show_form(step_id="user", data_schema=_schema(values), errors=errors)
+        return self.async_show_form(step_id="user", data_schema=_schema(values, new=True), errors=errors)
 
     @override
     async def async_on_create_entry(self, result: ConfigFlowResult) -> ConfigFlowResult:
@@ -184,7 +210,7 @@ class CalendarLinkOptionsFlow(OptionsFlow):
                     if flow["flow_id"] != self.flow_id:
                         manager.async_abort(flow["flow_id"])
                 return await self.async_step_link()
-        return self.async_show_menu(step_id="init", menu_options=["link", "settings", "new_link"])
+        return self.async_show_menu(step_id="init", menu_options=["link", "settings", "password", "new_link"])
 
     async def async_step_link(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show how to subscribe."""
@@ -197,7 +223,8 @@ class CalendarLinkOptionsFlow(OptionsFlow):
             return self.async_show_form(step_id="no_address", data_schema=vol.Schema({}))
         name = quote(self.config_entry.title, safe="")
         return self.async_show_form(
-            step_id="link",
+            # Google and Outlook cannot send a password, so that screen leaves them out.
+            step_id="link_password" if CONF_PASSWORD_HASH in self.config_entry.data else "link",
             data_schema=vol.Schema(
                 {
                     vol.Optional("qr"): selector.QrCodeSelector(
@@ -219,6 +246,29 @@ class CalendarLinkOptionsFlow(OptionsFlow):
             },
         )
 
+    async def async_step_link_password(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Finish the screen of a link with a password."""
+        return await self.async_step_link(user_input)
+
+    async def async_step_password(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Set, change or remove the password."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            password = "" if user_input.get(CONF_REMOVE) else user_input.get(CONF_PASSWORD, "")
+            # An empty field alone must not take the protection away.
+            if not user_input.get(CONF_REMOVE) and len(password) < MIN_LENGTH:
+                errors[CONF_PASSWORD] = "short_password"
+            else:
+                data = {CONF_TOKEN: self.config_entry.data[CONF_TOKEN]}
+                if password:
+                    data[CONF_PASSWORD_HASH] = await self.hass.async_add_executor_job(hash_password, password)
+                self.hass.config_entries.async_update_entry(self.config_entry, data=data)
+                return await self.async_step_link()
+        fields: dict[vol.Marker, Any] = {vol.Optional(CONF_PASSWORD): PASSWORD}
+        if CONF_PASSWORD_HASH in self.config_entry.data:
+            fields[vol.Required(CONF_REMOVE, default=False)] = selector.BooleanSelector()
+        return self.async_show_form(step_id="password", data_schema=vol.Schema(fields), errors=errors)
+
     async def async_step_no_address(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Try again once the user has set the external address."""
         return await self.async_step_link()
@@ -239,5 +289,8 @@ class CalendarLinkOptionsFlow(OptionsFlow):
         """Replace the address after a confirmation."""
         if user_input is None:
             return self.async_show_form(step_id="new_link", data_schema=vol.Schema({}))
-        self.hass.config_entries.async_update_entry(self.config_entry, data={CONF_TOKEN: _new_token()})
+        self.hass.config_entries.async_update_entry(
+            self.config_entry, data={**self.config_entry.data, CONF_TOKEN: _new_token()}
+        )
+        self.hass.data[DATA_VISITORS].async_forget(self.config_entry.entry_id)
         return await self.async_step_link()

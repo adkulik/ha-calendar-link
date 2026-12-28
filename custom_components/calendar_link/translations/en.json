@@ -17,25 +17,32 @@
           "more": {
             "name": "More settings",
             "data": {
+              "password": "Password",
               "reminder_minutes": "Reminder for events with a time",
               "details": "Show description and location",
               "include": "Word to look for",
               "exclude": "Word to leave out",
+              "notify_new_app": "Tell me about new apps",
+              "notify_targets": "Send it here too",
               "days_back": "Past days",
               "days_ahead": "Days ahead"
             },
             "data_description": {
+              "password": "Optional, at least 8 characters. Google Calendar and Outlook on the web cannot use a link with a password.",
               "reminder_minutes": "Minutes before the event starts. Empty: no reminder.",
               "days_back": "Some calendars, such as waste collection, do not provide past events.",
               "details": "Off by default, because they can hold private details.",
               "include": "Only events with one of these words in their name are shown. Empty: all events.",
-              "exclude": "Events with one of these words in their name are not shown."
+              "exclude": "Events with one of these words in their name are not shown.",
+              "notify_new_app": "A notification in Home Assistant when an app fetches the link for the first time. A second device with the same app cannot be told apart.",
+              "notify_targets": "For example your phone."
             }
           }
         }
       }
     },
     "error": {
+      "short_password": "The password must have at least 8 characters.",
       "no_name": "Enter a name.",
       "no_calendar": "Choose at least one calendar."
     }
@@ -47,6 +54,7 @@
         "menu_options": {
           "link": "Show the link and the QR code",
           "settings": "Change the settings",
+          "password": "Password",
           "new_link": "Replace the link"
         }
       },
@@ -55,6 +63,24 @@
         "description": "**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Google Calendar:** [add it here]({google}) in a browser on a computer. Google decides how often it refreshes, which can take a day, and it ignores the reminders.\n\n**Outlook:** [add it here]({outlook}), or [with a work account]({office}).\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\nAnyone who has the address can see these events, so share it only with people you trust. The app must be able to reach your Home Assistant from the internet.",
         "data": {
           "qr": "QR code"
+        }
+      },
+      "link_password": {
+        "title": "Subscribe",
+        "description": "This link has a password. The app will ask for a user name and the password: the user name can be anything.\n\n**iPhone, iPad:** point the camera at the QR code, or if you are reading this on the device itself, {open_link}tap here{close_link}. Then add the subscription. To get the reminders, look for *Remove Alarms* in the settings of the subscription and leave it off.\n\n**Any other app:** subscribe to this address:\n\n`{address}`\n\n**Google Calendar and Outlook on the web cannot send a password.** Make another link without one for them.",
+        "data": {
+          "qr": "QR code"
+        }
+      },
+      "password": {
+        "title": "Password",
+        "description": "With a password, the address alone is not enough to see the events. Apps that are already subscribed stop getting updates until they are given the new password, and Google Calendar and Outlook on the web stop for good.",
+        "data": {
+          "password": "New password",
+          "remove": "Remove the password"
+        },
+        "data_description": {
+          "password": "At least 8 characters. Home Assistant keeps only a hash of it, so it cannot be shown later."
         }
       },
       "no_address": {
@@ -81,6 +107,8 @@
               "details": "Show description and location",
               "include": "Word to look for",
               "exclude": "Word to leave out",
+              "notify_new_app": "Tell me about new apps",
+              "notify_targets": "Send it here too",
               "days_back": "Past days",
               "days_ahead": "Days ahead"
             },
@@ -89,7 +117,9 @@
               "days_back": "Some calendars, such as waste collection, do not provide past events.",
               "details": "Off by default, because they can hold private details.",
               "include": "Only events with one of these words in their name are shown. Empty: all events.",
-              "exclude": "Events with one of these words in their name are not shown."
+              "exclude": "Events with one of these words in their name are not shown.",
+              "notify_new_app": "A notification in Home Assistant when an app fetches the link for the first time. A second device with the same app cannot be told apart.",
+              "notify_targets": "For example your phone."
             }
           }
         }
@@ -100,6 +130,7 @@
       }
     },
     "error": {
+      "short_password": "The password must have at least 8 characters.",
       "no_name": "Enter a name.",
       "no_calendar": "Choose at least one calendar."
     }
@@ -123,6 +154,14 @@
           }
         }
       }
+    }
+  },
+  "exceptions": {
+    "new_app_title": {
+      "message": "New app on the calendar link: {link}"
+    },
+    "new_app": {
+      "message": "{app} has fetched the calendar link \"{link}\" for the first time. If this was not you or someone you gave the link to, replace the link: Settings > Devices & services > Calendar Link > Configure."
     }
   },
   "issues": {

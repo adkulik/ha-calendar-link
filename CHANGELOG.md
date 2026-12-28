@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- New: a password for a link. Google Calendar and Outlook on the web cannot send one, so give them a link without.
+- New: a notification when an app fetches a link for the first time, in Home Assistant and on the phones you choose. It is on for links you already have; each app that uses them is reported once. Switch it off under **Configure > Change the settings**.
+
 ## 0.1.1
 
 - Fixed: in the Home Assistant app on iPhone, the link for adding the calendar on the same device went back to the dashboard. It now opens a page in the browser with a button for the Calendar app.
