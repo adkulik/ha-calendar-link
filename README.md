@@ -25,7 +25,7 @@ You need Home Assistant 2026.10 or newer, and it has to be reachable from the in
 
 1. Open the **Marketplace** (HACS) in Home Assistant and search for **Calendar Link**, or use this button:
 
-   [![Open your Home Assistant instance and open Calendar Link in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=adkulik&repository=ha-calendar-link&category=integration)
+   [![Open your Home Assistant instance and open Calendar Link in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=adkulik&repository=ha-calendar-link&category=integration)
 
    If it is not there yet, add `https://github.com/adkulik/ha-calendar-link` as a custom repository of the type **Integration**.
 2. Download it and restart Home Assistant.
