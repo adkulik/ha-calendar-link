@@ -23,9 +23,15 @@ Subscribe to your Home Assistant calendars on your iPhone, in Google Calendar, i
 
 You need Home Assistant 2026.10 or newer, and it has to be reachable from the internet (Home Assistant Cloud, a tunnel or your own domain).
 
-1. Open the **Marketplace** (HACS) in Home Assistant and search for **Calendar Link**. If it is not there yet, add `https://github.com/adkulik/ha-calendar-link` as a custom repository of the type **Integration**.
+1. Open the **Marketplace** (HACS) in Home Assistant and search for **Calendar Link**, or use this button:
+
+   [![Open your Home Assistant instance and open Calendar Link in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=adkulik&repository=ha-calendar-link&category=integration)
+
+   If it is not there yet, add `https://github.com/adkulik/ha-calendar-link` as a custom repository of the type **Integration**.
 2. Download it and restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration > Calendar Link**.
+3. Go to **Settings > Devices & services > Add integration > Calendar Link**, or use this button:
+
+   [![Open your Home Assistant instance and start setting up Calendar Link.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=calendar_link)
 
 To see the QR code again, change the settings or replace the link, select **Configure** (the cog) on the link.
 
