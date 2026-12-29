@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- README: new header (logo and one row of badges) and a Support section with Buy Me a Coffee and GitHub Sponsors. Nothing else has changed.
+
 ## 0.2.1
 
 - The subscribe screen, the page and the README now say how to subscribe with encryption from the first moment. The QR code and the buttons start without it, as iPhone and Google treat `webcal://` addresses that way.
