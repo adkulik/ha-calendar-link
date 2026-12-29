@@ -1,9 +1,14 @@
+<p align="center"><img src="https://raw.githubusercontent.com/adkulik/ha-calendar-link/main/custom_components/calendar_link/brand/icon.png" alt="Calendar Link logo" width="128"></p>
+
 # Calendar Link
 
-Subscribe to your Home Assistant calendars on your iPhone, in Google Calendar, in Outlook or in any other calendar app: waste collection, birthdays, deliveries, anything that is a calendar entity.
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=adkulik&repository=ha-calendar-link&category=integration)
+[![GitHub release](https://img.shields.io/github/v/release/adkulik/ha-calendar-link)](https://github.com/adkulik/ha-calendar-link/releases)
+[![License](https://img.shields.io/github/license/adkulik/ha-calendar-link)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-adkulik-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adkulik)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-adkulik-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/adkulik)
 
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/adkulik)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-adkulik-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adkulik)
+Subscribe to your Home Assistant calendars on your iPhone, in Google Calendar, in Outlook or in any other calendar app: waste collection, birthdays, deliveries, anything that is a calendar entity.
 
 ![The last screen of the setup, with a QR code](docs/images/subscribe.png)
 
@@ -60,3 +65,10 @@ To see the QR code again, change the settings or replace the link, select **Conf
 ## Removal
 
 Delete the links under **Settings > Devices & services > Calendar Link**, then remove the integration in the Marketplace. The addresses stop working; remove the subscriptions in the calendar apps as well.
+
+## Support
+
+This integration is free and will stay free. If you find it useful, you can support further development:
+
+<a href="https://buymeacoffee.com/adkulik"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+<a href="https://github.com/sponsors/adkulik"><img src="https://raw.githubusercontent.com/adkulik/ha-calendar-link/main/images/github-sponsors-button.png" alt="Sponsor on GitHub" height="50"></a>
