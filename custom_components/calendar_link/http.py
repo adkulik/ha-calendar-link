@@ -134,12 +134,14 @@ class CalendarLinkView(HomeAssistantView):
             return None
         password = read_basic(request.headers.get(hdrs.AUTHORIZATION))
         if password is not None:
-            throttle, now = self._throttles[entry.entry_id], self.hass.loop.time()
-            if throttle.blocked(now):
-                return web.Response(status=429, headers={hdrs.RETRY_AFTER: _RETRY_AFTER})
-            if await self.hass.async_add_executor_job(check_password, password, kept):
-                return None
-            throttle.add_wrong(now)
+            throttle = self._throttles[entry.entry_id]
+            async with throttle.lock:
+                now = self.hass.loop.time()
+                if throttle.blocked(now):
+                    return web.Response(status=429, headers={hdrs.RETRY_AFTER: _RETRY_AFTER})
+                if await self.hass.async_add_executor_job(check_password, password, kept):
+                    return None
+                throttle.add_wrong(now)
         return web.Response(status=401, headers={hdrs.WWW_AUTHENTICATE: 'Basic realm="Calendar Link", charset="UTF-8"'})
 
 

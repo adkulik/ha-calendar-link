@@ -1,5 +1,6 @@
 """Passwords of links. Only a hash is kept."""
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -52,6 +53,8 @@ class Throttle:
 
     def __init__(self) -> None:
         """Start with none."""
+        # Held while a password is checked: otherwise many sent at once would all be let through before the first counts.
+        self.lock = asyncio.Lock()
         self._wrong: deque[float] = deque(maxlen=MAX_WRONG)
 
     def blocked(self, now: float) -> bool:

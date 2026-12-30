@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Fixed: wrong passwords sent at the same moment could get past the limit of 20 in 15 minutes. They are now checked one after the other. Only links with a password are affected.
+
 ## 0.2.2
 
 - README: new header (logo and one row of badges) and a Support section with Buy Me a Coffee and GitHub Sponsors. Nothing else has changed.

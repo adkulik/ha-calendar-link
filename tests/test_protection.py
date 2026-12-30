@@ -1,6 +1,8 @@
 """Passwords, and notifications about new apps."""
 
+import asyncio
 import base64
+from collections import Counter
 
 import pytest
 from homeassistant.components import persistent_notification
@@ -100,6 +102,19 @@ async def test_guessing_is_stopped(hass, hass_client_no_auth, monkeypatch):
     assert response.headers["Retry-After"]
     monkeypatch.setattr(pw, "WINDOW", 0)
     assert (await client.get(URL, headers=right)).status == 200
+
+
+async def test_guessing_in_parallel_is_stopped(hass, hass_client_no_auth):
+    """Passwords sent at the same time count one by one, and right ones do not get in each other's way."""
+    await protected(hass)
+    client = await hass_client_no_auth()
+
+    async def statuses(headers):
+        responses = await asyncio.gather(*(client.get(URL, headers=headers) for _ in range(3 * pw.MAX_WRONG)))
+        return Counter(response.status for response in responses)
+
+    assert await statuses(basic(b"x:nagyon titkos")) == {200: 3 * pw.MAX_WRONG}
+    assert await statuses(basic(b"x:rossz")) == {401: pw.MAX_WRONG, 429: 2 * pw.MAX_WRONG}
 
 
 async def test_new_app(hass, hass_client_no_auth, hass_storage):
